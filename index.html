@@ -139,7 +139,7 @@
 </div></div>
 <div id="settingsModal" class="modal hidden"><div class="modal-content settings-window">
   <h3>⚙️ Настройки</h3>
-  <div class="settings-section app-version-section"><div><strong>MaDenFlow</strong><div class="app-version-line">Версия <b id="appVersion">9.19.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
+  <div class="settings-section app-version-section"><div><strong>MaDenFlow</strong><div class="app-version-line">Версия <b id="appVersion">9.20.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
   <label class="settings-row"><span>🌙 Тёмный стиль</span><input type="checkbox" id="darkModeToggle"></label>
   <div class="settings-section settings-controls">
     <strong>📋 Вид недели</strong>
@@ -159,6 +159,10 @@
     <p>Напоминания работают при открытом планере. При возвращении проверяются пропущенные напоминания за последние сутки. Для доставки при закрытом приложении нужен сервер Push.</p>
     <button id="testNotificationBtn" type="button" class="secondary wide-btn">Проверить уведомление</button>
     <div id="notificationStatus" class="account-status"></div>
+    <button id="backgroundPushBtn" type="button" class="secondary wide-btn">Подключить фоновые уведомления</button>
+    <button id="backgroundPushTest" type="button" class="secondary wide-btn" disabled>Тест в фоне через 1 минуту</button>
+    <div id="backgroundPushStatus" class="account-status" role="status"></div>
+    <div class="account-status">При подключении текст и время напоминаний передаются на тестовый сервер. На бесплатном тарифе сервер может засыпать или потерять очередь.</div>
   </div>
   <div class="settings-section"><strong>💾 Резервная копия</strong><p>Сохраните все задачи и записи в файл или восстановите их позже.</p><div class="settings-buttons"><button id="exportDataBtn">Экспорт</button><button id="importDataBtn">Восстановить</button></div><input id="importDataFile" type="file" accept="application/json" class="hidden"></div>
   <div class="settings-section"><strong>☁️ Сохранение по email</strong><p>Профиль email можно сохранить в настройках. Для настоящей синхронизации между устройствами нужен подключённый облачный сервер.</p><input id="accountEmail" type="email" placeholder="your@email.com"><button id="saveEmailBtn" class="wide-btn">Сохранить email</button><div id="accountStatus" class="account-status"></div></div>
@@ -218,7 +222,7 @@
   </details>
   <div class="appearance-actions"><button id="appearanceReset" class="secondary">Сбросить</button><button id="appearanceDone" class="primary">Готово</button></div>
 </div></div>
-<script src="cloud.js"></script><script src="storage.js"></script><script src="reminders.js"></script><script src="tasks.js"></script><script src="service.js"></script><script src="visits.js"></script><script src="app.js"></script>
+<script src="cloud.js"></script><script src="storage.js"></script><script src="reminders.js"></script><script src="push-client.js"></script><script src="tasks.js"></script><script src="service.js"></script><script src="visits.js"></script><script src="app.js"></script>
 <script>
 (()=>{const splash=document.getElementById('startupSplash');if(!splash)return;document.body.classList.add('splash-active');const finish=()=>{splash.classList.add('splash-leaving');document.body.classList.remove('splash-active');setTimeout(()=>splash.remove(),420)};window.addEventListener('load',()=>setTimeout(finish,2100),{once:true});setTimeout(finish,4200)})();
 </script>
