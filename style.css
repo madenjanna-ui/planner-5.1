@@ -5770,3 +5770,9 @@ body[data-sidebar-color="light"] #sidePanel .side-mini-month,body[data-sidebar-c
 /* Legibility on changing seasonal photos. */
 #weekTitle{background:rgba(232,239,249,.94)!important;color:#26364d!important;text-shadow:none!important;border:1px solid rgba(255,255,255,.82)!important;box-shadow:0 -3px 16px rgba(18,32,52,.20)!important;}
 #monthScreen .month-tasks-empty{color:#26364d!important;background:rgba(248,251,255,.94)!important;border:1px solid rgba(255,255,255,.92)!important;border-radius:12px!important;padding:13px!important;font-weight:750!important;text-shadow:none!important;}
+
+/* MaDenFlow 9.19 — only the new reminder control. */
+#taskModal .task-reminder-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin:4px 0 8px;font-weight:700;color:var(--text);}
+#taskModal #taskReminder{flex:1 1 150px;min-width:0;max-width:100%;width:auto;margin:0!important;text-align:left;padding:6px 8px;background:#f4f8ff;color:#26364d;border:1px solid rgba(100,120,145,.3);}
+#taskModal #taskReminder:disabled{opacity:.6;}
+body.dark #taskModal #taskReminder{background:#161d2c;color:#f4f8ff;border-color:rgba(255,255,255,.25);}

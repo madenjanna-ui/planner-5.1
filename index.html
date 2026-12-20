@@ -86,6 +86,9 @@
       <button type="button" class="task-card-color" data-card-color="soft-teal" aria-label="Бирюзовый" title="Бирюзовый"><i style="--swatch:#38a9a5"></i></button>
     </div>
   </div>
+  <label class="task-reminder-label" for="taskReminder"><span>🔔 Напоминание</span><select id="taskReminder">
+    <option value="off">Нет</option><option value="0" selected>В момент события</option><option value="5">За 5 минут</option><option value="15">За 15 минут</option><option value="30">За 30 минут</option><option value="60">За 1 час</option><option value="1440">За сутки</option>
+  </select></label>
   <div id="chainEditHint" class="chain-edit-hint hidden">🔁 Изменения будут применены ко всей цепочке повторяющихся задач.</div>
   <div id="recurrenceBox" class="recurrence-box">
     <label class="switch-row"><span class="repeat-row-icon" aria-hidden="true">⟳</span><span class="repeat-row-label">Повторять задачу</span><input type="checkbox" id="repeatTask" role="switch" aria-label="Повторять задачу"><span class="repeat-switch-track" aria-hidden="true"></span></label>
@@ -136,7 +139,7 @@
 </div></div>
 <div id="settingsModal" class="modal hidden"><div class="modal-content settings-window">
   <h3>⚙️ Настройки</h3>
-  <div class="settings-section app-version-section"><div><strong>MaDenFlow</strong><div class="app-version-line">Версия <b id="appVersion">9.18.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
+  <div class="settings-section app-version-section"><div><strong>MaDenFlow</strong><div class="app-version-line">Версия <b id="appVersion">9.19.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
   <label class="settings-row"><span>🌙 Тёмный стиль</span><input type="checkbox" id="darkModeToggle"></label>
   <div class="settings-section settings-controls">
     <strong>📋 Вид недели</strong>
@@ -153,7 +156,8 @@
   <label class="settings-row"><span>🌈 Градиент дней</span><input type="checkbox" id="gradientDaysToggle"></label>
   <div class="settings-section settings-controls">
     <label class="settings-row settings-row-inner"><span>🔔 Уведомления по задачам</span><input type="checkbox" id="notificationsToggle"></label>
-    <p>Если у задачи указано время, MaDenFlow напомнит о ней в это время, пока приложение открыто.</p>
+    <p>Напоминания работают при открытом планере. При возвращении проверяются пропущенные напоминания за последние сутки. Для доставки при закрытом приложении нужен сервер Push.</p>
+    <button id="testNotificationBtn" type="button" class="secondary wide-btn">Проверить уведомление</button>
     <div id="notificationStatus" class="account-status"></div>
   </div>
   <div class="settings-section"><strong>💾 Резервная копия</strong><p>Сохраните все задачи и записи в файл или восстановите их позже.</p><div class="settings-buttons"><button id="exportDataBtn">Экспорт</button><button id="importDataBtn">Восстановить</button></div><input id="importDataFile" type="file" accept="application/json" class="hidden"></div>
@@ -214,7 +218,7 @@
   </details>
   <div class="appearance-actions"><button id="appearanceReset" class="secondary">Сбросить</button><button id="appearanceDone" class="primary">Готово</button></div>
 </div></div>
-<script src="cloud.js"></script><script src="storage.js"></script><script src="tasks.js"></script><script src="service.js"></script><script src="visits.js"></script><script src="app.js"></script>
+<script src="cloud.js"></script><script src="storage.js"></script><script src="reminders.js"></script><script src="tasks.js"></script><script src="service.js"></script><script src="visits.js"></script><script src="app.js"></script>
 <script>
 (()=>{const splash=document.getElementById('startupSplash');if(!splash)return;document.body.classList.add('splash-active');const finish=()=>{splash.classList.add('splash-leaving');document.body.classList.remove('splash-active');setTimeout(()=>splash.remove(),420)};window.addEventListener('load',()=>setTimeout(finish,2100),{once:true});setTimeout(finish,4200)})();
 </script>

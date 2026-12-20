@@ -1,15 +1,25 @@
 // MaDenFlow Storage 5.4
 const STORAGE_KEY="MaDenFlow_data";
 const defaultData={tasks:{},service:{},recurrences:[],settings:{darkMode:false,email:"",fontSize:"medium",plannerFontSize:"medium",taskFontSize:"medium",theme:"standard",gradientDays:false,notifications:false,taskView:"cards"},visits:[]};
+function newReminderId(){return globalThis.crypto?.randomUUID?.()||"task-"+Date.now()+"-"+Math.random().toString(36).slice(2);}
+function normalizeReminder(value){return ["off","0","5","15","30","60","1440"].includes(String(value))?String(value):"0";}
 let appData=loadStorage();
+// Migrate old tasks without changing their existing notification behaviour.
+let reminderIdsChanged=false;
+const reminderIds=new Set();
+Object.values(appData.tasks).forEach(list=>{if(Array.isArray(list))list.forEach(t=>{
+  if(!t.reminderId||reminderIds.has(t.reminderId)){t.reminderId=newReminderId();reminderIdsChanged=true;}
+  reminderIds.add(t.reminderId);
+});});
+if(reminderIdsChanged)try{localStorage.setItem(STORAGE_KEY,JSON.stringify(appData));}catch(_){}
 window.tasks=appData.tasks; window.service=appData.service;
 function loadStorage(){try{const raw=localStorage.getItem(STORAGE_KEY);const data=raw?JSON.parse(raw):structuredClone(defaultData);return {...structuredClone(defaultData),...data,tasks:data.tasks||{},service:data.service||{},recurrences:data.recurrences||[],visits:data.visits||[],settings:{...defaultData.settings,...(data.settings||{})}}}catch(e){return structuredClone(defaultData)}}
 function saveStorage(){localStorage.setItem(STORAGE_KEY,JSON.stringify(appData));if(typeof cloudSave==='function')cloudSave();if(typeof window.renderSideMiniCalendar==='function')window.renderSideMiniCalendar()}
 function saveTasks(){saveStorage()}
 function getTasks(date){if(!tasks[date])tasks[date]=[];return sortTasks(tasks[date])}
 function sortTasks(list){list.sort((a,b)=>{const ta=a.time||"99:99",tb=b.time||"99:99";return ta.localeCompare(tb)||((a.created||0)-(b.created||0))});return list}
-function addTask(date,text,options={}){const item={text,done:false,priority:options.priority||"normal",time:options.time||"",created:Date.now(),recurrenceId:options.recurrenceId||null,listColor:options.listColor||"green",cardColor:["soft-blue","soft-green","soft-orange","soft-pink","soft-purple","soft-teal"].includes(options.cardColor)?options.cardColor:"soft-blue"};getTasks(date).push(item);sortTasks(getTasks(date));saveStorage();return item}
-function addRecurringTask(startDate,text,type,until,time="",weekdays=[]){const id="r_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);const start=new Date(startDate+"T12:00:00");const end=new Date((until||new Date(start.getFullYear()+1,start.getMonth(),start.getDate()).toISOString().slice(0,10))+"T12:00:00");let d=new Date(start);let guard=0;while(d<=end&&guard<800){const date=localDateKey(d);const jsDay=d.getDay(),monFirst=(jsDay+6)%7;if(type!=="customDays"||weekdays.includes(monFirst))addTask(date,text,{recurrenceId:id,time});if(type==="daily"||type==="weekdays"||type==="customDays")d.setDate(d.getDate()+1);else if(type==="weekly")d.setDate(d.getDate()+7);else if(type==="monthly")d.setMonth(d.getMonth()+1);else break; if(type==="weekdays"&&(d.getDay()===0||d.getDay()===6)){while(d<=end&&(d.getDay()===0||d.getDay()===6))d.setDate(d.getDate()+1)}guard++}appData.recurrences.push({id,startDate,text,type,weekdays,until:end.toISOString().slice(0,10),time});saveStorage();return id}
+function addTask(date,text,options={}){const item={text,done:false,reminderId:newReminderId(),reminder:normalizeReminder(options.reminder),priority:options.priority||"normal",time:options.time||"",created:Date.now(),recurrenceId:options.recurrenceId||null,listColor:options.listColor||"green",cardColor:["soft-blue","soft-green","soft-orange","soft-pink","soft-purple","soft-teal"].includes(options.cardColor)?options.cardColor:"soft-blue"};getTasks(date).push(item);sortTasks(getTasks(date));saveStorage();return item}
+function addRecurringTask(startDate,text,type,until,time="",weekdays=[],reminder="0"){const id="r_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);const start=new Date(startDate+"T12:00:00");const end=new Date((until||new Date(start.getFullYear()+1,start.getMonth(),start.getDate()).toISOString().slice(0,10))+"T12:00:00");let d=new Date(start);let guard=0;while(d<=end&&guard<800){const date=localDateKey(d);const jsDay=d.getDay(),monFirst=(jsDay+6)%7;if(type!=="customDays"||weekdays.includes(monFirst))addTask(date,text,{recurrenceId:id,time,reminder});if(type==="daily"||type==="weekdays"||type==="customDays")d.setDate(d.getDate()+1);else if(type==="weekly")d.setDate(d.getDate()+7);else if(type==="monthly")d.setMonth(d.getMonth()+1);else break; if(type==="weekdays"&&(d.getDay()===0||d.getDay()===6)){while(d<=end&&(d.getDay()===0||d.getDay()===6))d.setDate(d.getDate()+1)}guard++}appData.recurrences.push({id,startDate,text,type,weekdays,until:end.toISOString().slice(0,10),time,reminder:normalizeReminder(reminder)});saveStorage();return id}
 function getRecurrence(id){return (appData.recurrences||[]).find(r=>r.id===id)||null}
 
 function updateRecurringChain(recurrenceId,type,weekdays=[],until=""){
@@ -42,7 +52,7 @@ function updateRecurringChain(recurrenceId,type,weekdays=[],until=""){
     else if(nextType==="customDays")include=nextDays.includes(monFirst);
     if(include&&date>=today){
       const previous=(oldByDate.get(date)||[]).find(t=>t.recurrenceId===recurrenceId);
-      const item=previous?{...previous,text:r.text||previous.text,time:r.time||""}:{text:r.text||"",done:false,priority:"normal",time:r.time||"",created:Date.now(),recurrenceId,listColor:"green",cardColor:"soft-blue"};
+      const item=previous?{...previous,text:r.text||previous.text,time:r.time||""}:{text:r.text||"",done:false,reminderId:newReminderId(),reminder:normalizeReminder(r.reminder),priority:"normal",time:r.time||"",created:Date.now(),recurrenceId,listColor:"green",cardColor:"soft-blue"};
       item.recurrenceId=recurrenceId;
       if(!tasks[date])tasks[date]=[];
       tasks[date].push(item);sortTasks(tasks[date]);
@@ -57,8 +67,8 @@ function updateRecurringChain(recurrenceId,type,weekdays=[],until=""){
 }
 function deleteTask(date,index){if(!tasks[date])return;tasks[date].splice(index,1);if(!tasks[date].length)delete tasks[date];saveStorage()}
 function deleteRecurringChain(recurrenceId){if(!recurrenceId){return}Object.keys(tasks).forEach(date=>{tasks[date]=tasks[date].filter(t=>t.recurrenceId!==recurrenceId);if(!tasks[date].length)delete tasks[date]});appData.recurrences=(appData.recurrences||[]).filter(r=>r.id!==recurrenceId);saveStorage()}
-function editTask(date,index,text,time){if(!tasks[date]||!tasks[date][index])return;tasks[date][index].text=text;if(time!==undefined)tasks[date][index].time=time||"";sortTasks(tasks[date]);saveStorage()}
-function editRecurringChain(recurrenceId,text,time){if(!recurrenceId)return;Object.keys(tasks).forEach(date=>{tasks[date].forEach(t=>{if(t.recurrenceId===recurrenceId){t.text=text;t.time=time||""}});sortTasks(tasks[date])});const r=getRecurrence(recurrenceId);if(r){r.text=text;r.time=time||""}saveStorage()}
+function editTask(date,index,text,time,reminder){if(!tasks[date]||!tasks[date][index])return;tasks[date][index].text=text;if(time!==undefined)tasks[date][index].time=time||"";if(reminder!==undefined)tasks[date][index].reminder=normalizeReminder(reminder);sortTasks(tasks[date]);saveStorage()}
+function editRecurringChain(recurrenceId,text,time,reminder){if(!recurrenceId)return;Object.keys(tasks).forEach(date=>{tasks[date].forEach(t=>{if(t.recurrenceId===recurrenceId){t.text=text;t.time=time||"";if(reminder!==undefined)t.reminder=normalizeReminder(reminder)}});sortTasks(tasks[date])});const r=getRecurrence(recurrenceId);if(r){r.text=text;r.time=time||"";if(reminder!==undefined)r.reminder=normalizeReminder(reminder)}saveStorage()}
 function setTaskListColor(date,index,color){if(!tasks[date]||!tasks[date][index])return;tasks[date][index].listColor=["green","red","black"].includes(color)?color:"green";saveStorage()}
 function setRecurringChainListColor(recurrenceId,color){if(!recurrenceId)return;Object.keys(tasks).forEach(date=>tasks[date].forEach(t=>{if(t.recurrenceId===recurrenceId)t.listColor=color}));saveStorage()}
 function toggleTask(date,index,done){if(!tasks[date])return;tasks[date][index].done=done;saveStorage()}

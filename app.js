@@ -204,6 +204,7 @@ function openDayPopup(dateKey){
       document.getElementById("taskModalTitle").textContent="Новая задача";
       document.getElementById("newTaskInput").value="";
       document.getElementById("newTaskTime").value="";
+      setTaskReminder("0");
       setTaskCardColor(appData.settings.newTaskCardColor||getTaskCardColor()||"soft-blue");
       document.getElementById("repeatTask").checked=false;
       document.getElementById("repeatOptions").classList.add("hidden");
@@ -323,6 +324,7 @@ function openTaskEditor(dateKey,index){
   document.getElementById("taskModalTitle").textContent="Изменить задачу";
   document.getElementById("newTaskInput").value=task.text||"";
   document.getElementById("newTaskTime").value=task.time||"";
+  setTaskReminder(task.reminder);
   setTaskCardColor(task.cardColor||"soft-blue");
   const recurrence=task.recurrenceId&&typeof getRecurrence==="function"?getRecurrence(task.recurrenceId):null;
   document.getElementById("repeatTask").checked=!!recurrence;
@@ -372,6 +374,10 @@ if(saveTaskButton){
     const editDate=modal.dataset.editDate||"";
     const editIndex=modal.dataset.editIndex||"";
     const editChain=modal.dataset.editChain==="1";
+    const reminder=getTaskReminder();
+    // The array is sorted after moving the time; retain the edited task itself.
+    const originalTask=editDate!==""&&editIndex!==""?(getTasks(editDate)||[])[Number(editIndex)]:null;
+    const originalChain=originalTask?.recurrenceId;
     try{
       if(editDate!=="" && editIndex!==""){
         const task=(getTasks(editDate)||[])[Number(editIndex)];
@@ -380,28 +386,28 @@ if(saveTaskButton){
           const repeatType=document.getElementById("repeatType").value;
           const days=[...document.querySelectorAll(".repeat-weekday:checked")].map(x=>Number(x.value));
           if(repeatType==="customDays"&&!days.length){alert("Выберите хотя бы один день недели.");return;}
-          editRecurringChain(task.recurrenceId,text,time.value);
+          editRecurringChain(task.recurrenceId,text,time.value,reminder);
           if(typeof updateRecurringChain==="function") updateRecurringChain(task.recurrenceId,repeatType,days,document.getElementById("repeatUntil").value);
         }else if(typeof editTask==="function"){
-          editTask(editDate,Number(editIndex),text,time.value);
+          editTask(editDate,Number(editIndex),text,time.value,reminder);
         }else{ alert("Не удалось найти функцию редактирования задачи."); return; }
       }else if(document.getElementById("repeatTask").checked){
         if(typeof addRecurringTask!=="function"){ alert("Функция повторяющихся задач недоступна."); return; }
         const repeatType=document.getElementById("repeatType").value;
         const repeatDays=[...document.querySelectorAll(".repeat-weekday:checked")].map(x=>Number(x.value));
         if(repeatType==="customDays"&&!repeatDays.length){alert("Выберите хотя бы один день недели.");return;}
-        const recurrenceId=addRecurringTask(selectedDate,text,repeatType,document.getElementById("repeatUntil").value,time.value,repeatDays);
+        const recurrenceId=addRecurringTask(selectedDate,text,repeatType,document.getElementById("repeatUntil").value,time.value,repeatDays,reminder);
         if(recurrenceId){Object.keys(tasks).forEach(dayKey=>(tasks[dayKey]||[]).forEach(item=>{if(item.recurrenceId===recurrenceId)item.cardColor=getTaskCardColor();}));if(typeof saveStorage==="function")saveStorage();}
       }else{
         if(typeof addTask!=="function"){ alert("Функция сохранения задач недоступна."); return; }
-        addTask(selectedDate,text,{time:time.value,cardColor:getTaskCardColor()});
+        addTask(selectedDate,text,{time:time.value,cardColor:getTaskCardColor(),reminder});
       }
       if(editDate!=="" && editIndex!==""){
-        const edited=(getTasks(editDate)||[])[Number(editIndex)];
+        const edited=originalTask;
         if(edited){
           const cardColor=getTaskCardColor();
-          if(editChain && edited.recurrenceId){
-            Object.keys(tasks).forEach(dayKey=>(tasks[dayKey]||[]).forEach(item=>{if(item.recurrenceId===edited.recurrenceId)item.cardColor=cardColor;}));
+          if(editChain && originalChain){
+            Object.keys(tasks).forEach(dayKey=>(tasks[dayKey]||[]).forEach(item=>{if(item.recurrenceId===originalChain)item.cardColor=cardColor;}));
           }else edited.cardColor=cardColor;
           if(typeof saveStorage==="function")saveStorage();
         }
@@ -409,6 +415,7 @@ if(saveTaskButton){
       modal.classList.add("hidden");
       modal.dataset.editDate=""; modal.dataset.editIndex=""; modal.dataset.editChain="0";
       if(typeof renderWeek==="function") renderWeek();
+      checkTaskNotifications();
     }catch(err){
       console.error("MaDenFlow: ошибка сохранения задачи",err);
       alert("Не удалось сохранить задачу. Проверьте подключение файла tasks.js и попробуйте ещё раз.");
@@ -503,9 +510,9 @@ function applySettings(){
 function updateNotificationStatus(){
   const el=document.getElementById("notificationStatus");
   if(!el)return;
-  if(!("Notification" in window)){el.textContent="Этот браузер не поддерживает уведомления.";return}
-  if(Notification.permission==="denied"){el.textContent="Уведомления запрещены в настройках браузера.";return}
-  el.textContent=appData.settings.notifications?(Notification.permission==="granted"?"Уведомления включены.":"Нужно разрешить уведомления браузеру."):"Уведомления выключены.";
+  if(!("Notification" in window)){el.textContent="Уведомления недоступны. На iPhone откройте MaDenFlow с экрана «Домой».";return}
+  if(Notification.permission==="denied"){el.textContent="Уведомления запрещены в настройках устройства или браузера.";return}
+  el.textContent=appData.settings.notifications?(Notification.permission==="granted"?"Включены. Напоминания проверяются при открытом планере и при возвращении в него.":"Нужно разрешить уведомления."):"Уведомления выключены.";
 }
 function openSettings(){
   document.getElementById("darkModeToggle").checked=!!appData.settings.darkMode;
@@ -663,7 +670,7 @@ document.getElementById("appearanceReset").onclick=()=>{appData.settings.scenicG
   const button=document.getElementById("appUpdateBtn");
   const status=document.getElementById("appUpdateStatus");
   const version=document.getElementById("appVersion");
-  if(version) version.textContent="9.18.0";
+  if(version) version.textContent="9.19.0";
   if(!button||!status) return;
   let busy=false;
   const workerUrl=new URL("sw.js",document.baseURI);
@@ -708,35 +715,33 @@ document.getElementById("appearanceReset").onclick=()=>{appData.settings.scenicG
 })();
 
 document.getElementById("notificationsToggle").onchange=async e=>{
-  if(!e.target.checked){appData.settings.notifications=false;saveStorage();updateNotificationStatus();return}
-  if(!("Notification" in window)){e.target.checked=false;alert("Этот браузер не поддерживает уведомления.");return}
-  const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
-  if(permission!=="granted"){e.target.checked=false;appData.settings.notifications=false;saveStorage();updateNotificationStatus();return}
-  appData.settings.notifications=true;saveStorage();updateNotificationStatus();checkTaskNotifications(true);
+  const toggle=e.target;
+  if(!toggle.checked){appData.settings.notifications=false;saveStorage();updateNotificationStatus();return}
+  toggle.disabled=true;
+  try{
+    const permission=!("Notification" in window)?"unsupported":Notification.permission==="granted"?"granted":await Notification.requestPermission();
+    if(permission!=="granted"){toggle.checked=false;appData.settings.notifications=false;saveStorage();updateNotificationStatus();return}
+    appData.settings.notifications=true;
+    appData.settings.remindersEnabledAt=Math.floor(Date.now()/60000)*60000;
+    saveStorage();updateNotificationStatus();checkTaskNotifications();
+  }catch(err){toggle.checked=false;appData.settings.notifications=false;saveStorage();updateNotificationStatus();}
+  finally{toggle.disabled=false;}
+};
+document.getElementById("testNotificationBtn").onclick=async()=>{
+  const status=document.getElementById("notificationStatus"),button=document.getElementById("testNotificationBtn");
+  button.disabled=true;
+  try{
+    if(!("Notification" in window))throw new Error("На iPhone установите приложение на экран «Домой».");
+    if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw new Error("Разрешите уведомления в настройках.");
+    await showMaDenNotification("MaDenFlow","Тестовое уведомление — всё работает.", "madenflow-test-"+Date.now());
+    status.textContent="Тестовое уведомление отправлено на устройство.";
+  }catch(err){status.textContent="Не удалось показать уведомление. "+(err.message||"");}
+  finally{button.disabled=false;}
 };
 document.getElementById("saveEmailBtn").onclick=()=>{const email=document.getElementById("accountEmail").value.trim();if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert("Введите корректный email");return}appData.settings.email=email;saveStorage();document.getElementById("accountStatus").textContent=email?`Email сохранён: ${email}`:"Email не подключён"};
 document.getElementById("exportDataBtn").onclick=()=>{const blob=new Blob([JSON.stringify(appData,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`MaDenFlow_backup_${localKey(new Date())}.json`;a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importDataBtn").onclick=()=>document.getElementById("importDataFile").click();
 document.getElementById("importDataFile").onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data!=="object"||!data.tasks||!data.service)throw new Error();localStorage.setItem("MaDenFlow_data",JSON.stringify(data));location.reload()}catch(err){alert("Не удалось восстановить резервную копию.")}};reader.readAsText(file)};
-
-// Уведомления задач
-const notifiedTaskKeys=new Set();
-function checkTaskNotifications(force=false){
-  if(!appData.settings.notifications||!("Notification" in window)||Notification.permission!=="granted")return;
-  const now=new Date();
-  const today=localKey(now);
-  const hhmm=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
-  const list=getTasks(today)||[];
-  list.forEach((task,index)=>{
-    if(!task.time||task.done)return;
-    const key=today+"|"+index+"|"+task.time+"|"+task.text;
-    if(task.time===hhmm&&!notifiedTaskKeys.has(key)){
-      notifiedTaskKeys.add(key);
-      new Notification("MaDenFlow",{body:`${task.time} — ${task.text}`,icon:"icons/icon-192.png",tag:key});
-    }
-  });
-}
-setInterval(()=>checkTaskNotifications(),20000);
 
 // старт
 applySettings();document.body.classList.add("app-enter");setTimeout(()=>document.body.classList.add("app-ready"),650);renderWeek();checkTaskNotifications(true);
