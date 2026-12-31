@@ -1,5 +1,5 @@
 // MD·planner: Telegram identity and opt-in cloud sync. No bot token in frontend.
-const MDP_GOOGLE_URL = ""; // Set to the published Apps Script /exec URL after deployment.
+const MDP_GOOGLE_URL = "https://script.google.com/macros/s/AKfycbwykwbXC2Z0EbN-_UrwHMs1iKFHtf29u39he-gclv-nBjynYm6eXtvKjL3mVCoiaTA8/exec"; // Set to the published Apps Script /exec URL after deployment.
 const MDP_ENDPOINT_KEY="mdplanner_google_endpoint_v1";
 const MDP_SESSION_KEY="mdplanner_telegram_session_v1";
 const MDP_SYNC_KEY="mdplanner_google_sync_v1";
