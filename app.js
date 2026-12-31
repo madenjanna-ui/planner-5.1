@@ -670,7 +670,7 @@ document.getElementById("appearanceReset").onclick=()=>{appData.settings.scenicG
   const button=document.getElementById("appUpdateBtn");
   const status=document.getElementById("appUpdateStatus");
   const version=document.getElementById("appVersion");
-  if(version) version.textContent="9.21.0";
+  if(version) version.textContent="9.22.0";
   if(!button||!status) return;
   let busy=false;
   const workerUrl=new URL("sw.js",document.baseURI);
@@ -1044,3 +1044,5 @@ document.querySelectorAll('.modal').forEach(modal=>{
 }));
 
 initBackgroundPush();
+
+initMDPTelegram();

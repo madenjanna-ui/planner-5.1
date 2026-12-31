@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
+<style>.mdp-telegram [hidden]{display:none!important}.mdp-telegram .account-status{overflow-wrap:anywhere}.mdp-telegram a.wide-btn{display:block;text-align:center;text-decoration:none}</style>
 </head>
 <body id="appBody">
 <div id="startupSplash" class="startup-splash" aria-label="MD·planner запускается">
@@ -140,7 +141,7 @@
 </div></div>
 <div id="settingsModal" class="modal hidden"><div class="modal-content settings-window">
   <h3>⚙️ Настройки</h3>
-  <div class="settings-section app-version-section"><div><strong>MD·planner</strong><div class="app-version-line">Версия <b id="appVersion">9.21.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
+  <div class="settings-section app-version-section"><div><strong>MD·planner</strong><div class="app-version-line">Версия <b id="appVersion">9.22.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
   <label class="settings-row"><span>🌙 Тёмный стиль</span><input type="checkbox" id="darkModeToggle"></label>
   <div class="settings-section settings-controls">
     <strong>📋 Вид недели</strong>
@@ -166,6 +167,20 @@
     <div class="account-status">При подключении текст и время напоминаний передаются на тестовый сервер. На бесплатном тарифе сервер может засыпать или потерять очередь.</div>
   </div>
   <div class="settings-section"><strong>💾 Резервная копия</strong><p>Сохраните все задачи и записи в файл или восстановите их позже.</p><div class="settings-buttons"><button id="exportDataBtn">Экспорт</button><button id="importDataBtn">Восстановить</button></div><input id="importDataFile" type="file" accept="application/json" class="hidden"></div>
+  <div class="settings-section mdp-telegram"><strong>✈️ Telegram и облако Google</strong>
+    <div id="mdpTelegramConfig"><label for="mdpGoogleUrl">Адрес Google Apps Script</label><input id="mdpGoogleUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"><button id="mdpGoogleSave" type="button" class="secondary wide-btn">Сохранить адрес сервера</button></div>
+    <div id="mdpTelegramProfile" class="account-status">Telegram не подключён</div>
+    <button id="mdpTelegramLogin" type="button" class="secondary wide-btn">Войти через Telegram</button>
+    <a id="mdpTelegramBotLink" class="wide-btn" href="https://t.me/MDplanner_bot" target="_blank" rel="noopener" hidden>Открыть @MDplanner_bot</a>
+    <div id="mdpTelegramControls" hidden>
+      <button id="mdpTelegramEnable" type="button" class="secondary wide-btn">Подключить облако и напоминания</button>
+      <button id="mdpTelegramTest" type="button" class="secondary wide-btn">Тест Telegram через 1 минуту</button>
+      <button id="mdpTelegramResume" type="button" class="secondary wide-btn">Остановить Telegram-напоминания</button>
+      <div id="mdpTelegramResolve" hidden><button id="mdpTelegramSaveLocal" type="button" class="secondary wide-btn">Сохранить локальные дела в облако</button><button id="mdpTelegramLoadCloud" type="button" class="secondary wide-btn">Загрузить дела из облака</button></div>
+    </div>
+    <button id="mdpTelegramLogout" type="button" class="secondary wide-btn" hidden>Выйти из Telegram</button>
+    <div id="mdpTelegramStatus" class="account-status" role="status" aria-live="polite">Войдите в личный профиль. Перед отправкой задач в Google потребуется согласие.</div>
+  </div>
   <div class="settings-section"><strong>☁️ Сохранение по email</strong><p>Профиль email можно сохранить в настройках. Для настоящей синхронизации между устройствами нужен подключённый облачный сервер.</p><input id="accountEmail" type="email" placeholder="your@email.com"><button id="saveEmailBtn" class="wide-btn">Сохранить email</button><div id="accountStatus" class="account-status"></div></div>
   <button id="settingsClose" class="secondary wide-btn">Закрыть</button>
 </div></div>
@@ -223,7 +238,7 @@
   </details>
   <div class="appearance-actions"><button id="appearanceReset" class="secondary">Сбросить</button><button id="appearanceDone" class="primary">Готово</button></div>
 </div></div>
-<script src="cloud.js"></script><script src="storage.js"></script><script src="reminders.js"></script><script src="push-client.js"></script><script src="tasks.js"></script><script src="service.js"></script><script src="visits.js"></script><script src="app.js"></script>
+<script async src="https://telegram.org/js/telegram-web-app.js"></script><script src="cloud.js"></script><script src="storage.js"></script><script src="reminders.js"></script><script src="push-client.js"></script><script src="telegram-client.js"></script><script src="tasks.js"></script><script src="service.js"></script><script src="visits.js"></script><script src="app.js"></script>
 <script>
 (()=>{const splash=document.getElementById('startupSplash');if(!splash)return;document.body.classList.add('splash-active');const finish=()=>{splash.classList.add('splash-leaving');document.body.classList.remove('splash-active');setTimeout(()=>splash.remove(),420)};window.addEventListener('load',()=>setTimeout(finish,2100),{once:true});setTimeout(finish,4200)})();
 </script>
