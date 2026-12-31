@@ -1,4 +1,4 @@
-// MaDenFlow — local reminder scheduling; no server or external data transfer.
+// MD·planner — local reminder scheduling; no server or external data transfer.
 const REMINDER_LOG="MaDenFlow_reminders_v1";
 const REMINDER_DAY=86400000;
 function setTaskReminder(value){
@@ -61,12 +61,12 @@ async function deliverDueReminders(){
     if(Object.hasOwn(readReminderLog(),reminder.key))continue;
     const dateText=reminder.date.split("-").reverse().slice(0,2).join(".");
     try{
-      await showMaDenNotification("MaDenFlow",dateText+" "+current.time+" — "+current.text,"madenflow-"+reminder.key);
+      await showMaDenNotification("MD·planner",dateText+" "+current.time+" — "+current.text,"madenflow-"+reminder.key);
       log[reminder.key]=Date.now();
       const merged={...readReminderLog(),...log};
       for(const key of Object.keys(merged))if(Number(merged[key])<now-7*REMINDER_DAY)delete merged[key];
       localStorage.setItem(REMINDER_LOG,JSON.stringify(merged));
-    }catch(err){console.warn("MaDenFlow reminder:",err.message);break;}
+    }catch(err){console.warn("MD·planner reminder:",err.message);break;}
   }
 }
 async function checkTaskNotifications(){
@@ -75,7 +75,7 @@ async function checkTaskNotifications(){
   try{
     if(navigator.locks?.request)await navigator.locks.request("MaDenFlow-reminders",{ifAvailable:true},async lock=>{if(lock)await deliverDueReminders();});
     else await deliverDueReminders();
-  }catch(err){console.warn("MaDenFlow reminders:",err.message);}
+  }catch(err){console.warn("MD·planner reminders:",err.message);}
   finally{reminderBusy=false;}
 }
 setInterval(checkTaskNotifications,20000);

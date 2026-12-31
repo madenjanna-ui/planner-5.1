@@ -3,25 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>MaDenFlow</title>
+<title>MD·planner</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#7c3aed">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MD·planner">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body id="appBody">
-<div id="startupSplash" class="startup-splash" aria-label="MaDenFlow запускается">
+<div id="startupSplash" class="startup-splash" aria-label="MD·planner запускается">
   <div class="splash-cloud">☁️</div>
-  <div class="splash-brand">MaDenFlow</div>
+  <div class="splash-brand">MD·planner</div>
   <div class="splash-paper"><span class="splash-line"></span><span class="splash-line"></span><span class="splash-line short"></span><span class="splash-check">✓</span></div>
   <div class="splash-caption">Записываем планы...</div>
   <div class="splash-progress"><span></span></div>
 </div>
 
 <header class="glass-header">
-  <div class="logo">☁️ MaDenFlow</div>
+  <div class="logo">☁️ MD·planner</div>
 </header>
 <div id="weekTitle" aria-live="polite"></div>
 
@@ -60,7 +61,7 @@
 <!-- Первый экран после входа: текущий месяц -->
 <section id="monthScreen" class="month-screen hidden" aria-label="Календарь месяца">
   <div class="month-screen-head">
-    <div class="logo">☁️ MaDenFlow</div>
+    <div class="logo">☁️ MD·planner</div>
     <div class="month-screen-title" id="monthScreenTitle"></div>
   </div>
   <div class="month-screen-nav">
@@ -139,7 +140,7 @@
 </div></div>
 <div id="settingsModal" class="modal hidden"><div class="modal-content settings-window">
   <h3>⚙️ Настройки</h3>
-  <div class="settings-section app-version-section"><div><strong>MaDenFlow</strong><div class="app-version-line">Версия <b id="appVersion">9.20.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
+  <div class="settings-section app-version-section"><div><strong>MD·planner</strong><div class="app-version-line">Версия <b id="appVersion">9.21.0</b></div></div><button id="appUpdateBtn" type="button">Проверить обновление</button><div id="appUpdateStatus" class="account-status" role="status" aria-live="polite">Для обновления требуется интернет.</div></div>
   <label class="settings-row"><span>🌙 Тёмный стиль</span><input type="checkbox" id="darkModeToggle"></label>
   <div class="settings-section settings-controls">
     <strong>📋 Вид недели</strong>

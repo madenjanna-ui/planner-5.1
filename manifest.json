@@ -1,11 +1,11 @@
 {
-  "name": "MaDenFlow",
-  "short_name": "MaDenFlow",
+  "name": "MD·planner",
+  "short_name": "MD·planner",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#edf4ff",
   "theme_color": "#7c3aed",
-  "description": "Умный недельный планировщик MaDenFlow",
+  "description": "Умный недельный планировщик MD·planner",
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -20,5 +20,5 @@
       "purpose": "any maskable"
     }
   ],
-  "version": "9.20.0"
+  "version": "9.21.0"
 }

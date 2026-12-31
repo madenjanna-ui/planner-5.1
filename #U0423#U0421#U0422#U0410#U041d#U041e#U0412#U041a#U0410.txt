@@ -1,4 +1,4 @@
-MaDenFlow 6.6 — сетка задач и вертикальная дата
+MD·planner 6.6 — сетка задач и вертикальная дата
 
 Замените в корне GitHub Pages файлы index.html, app.js, style.css и sw.js. Остальные файлы, manifest.json и иконки не удаляйте.
 

@@ -1,4 +1,4 @@
-// MaDenFlow Storage 5.4
+// MD·planner Storage 5.4
 const STORAGE_KEY="MaDenFlow_data";
 const defaultData={tasks:{},service:{},recurrences:[],settings:{darkMode:false,email:"",fontSize:"medium",plannerFontSize:"medium",taskFontSize:"medium",theme:"standard",gradientDays:false,notifications:false,taskView:"cards"},visits:[]};
 function newReminderId(){return globalThis.crypto?.randomUUID?.()||"task-"+Date.now()+"-"+Math.random().toString(36).slice(2);}

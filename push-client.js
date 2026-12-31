@@ -21,7 +21,7 @@ async function mfRequest(path,method="GET",data){
 }
 function mfKeyBytes(key){return Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(key.length/4)*4,"=")),x=>x.charCodeAt(0));}
 async function mfSubscription(create=false){
-  if(!navigator.serviceWorker||!window.PushManager)throw Error("Откройте установленный MaDenFlow с экрана «Домой».");
+  if(!navigator.serviceWorker||!window.PushManager)throw Error("Откройте установленный MD·planner с экрана «Домой».");
   const registration=await navigator.serviceWorker.ready;
   let subscription=await registration.pushManager.getSubscription();
   if(create){
@@ -74,7 +74,7 @@ function initBackgroundPush(){
         try{await mfRequest("subscription","DELETE")}catch(_){}
         mfStatus("Фоновые уведомления отключены.");
       }else{
-        if(!window.Notification||!window.PushManager)throw Error("Установите MaDenFlow на экран «Домой».");
+        if(!window.Notification||!window.PushManager)throw Error("Установите MD·planner на экран «Домой».");
         if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw Error("Не получено разрешение.");
         mfStatus("Подключаем сервер…");
         await mfSubscription(true);

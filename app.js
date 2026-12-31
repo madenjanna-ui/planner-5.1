@@ -1,5 +1,5 @@
-// MaDenFlow 5.0 — основной движок
-console.log("MaDenFlow 5.0 запущен 🚀");
+// MD·planner 5.0 — основной движок
+console.log("MD·planner 5.0 запущен 🚀");
 const planner=document.getElementById("planner"),weekTitle=document.getElementById("weekTitle");
 const weekDays=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
 let currentDate=new Date(),selectedDate=null,calendarCursor=new Date();
@@ -290,7 +290,7 @@ function openDayPopup(dateKey){
         if(typeof renderWeek === "function") renderWeek();
         openDayPopup(dateKey);
       }catch(err){
-        console.error("MaDenFlow: ошибка удаления цепочки событий",err);
+        console.error("MD·planner: ошибка удаления цепочки событий",err);
         alert("Не удалось удалить цепочку событий. Попробуйте ещё раз.");
       }
       return;
@@ -307,7 +307,7 @@ function openDayPopup(dateKey){
         if(typeof renderWeek === "function") renderWeek();
         openDayPopup(dateKey);
       }catch(err){
-        console.error("MaDenFlow: ошибка удаления события",err);
+        console.error("MD·planner: ошибка удаления события",err);
         alert("Не удалось удалить событие. Попробуйте ещё раз.");
       }
       return;
@@ -417,7 +417,7 @@ if(saveTaskButton){
       if(typeof renderWeek==="function") renderWeek();
       checkTaskNotifications();
     }catch(err){
-      console.error("MaDenFlow: ошибка сохранения задачи",err);
+      console.error("MD·planner: ошибка сохранения задачи",err);
       alert("Не удалось сохранить задачу. Проверьте подключение файла tasks.js и попробуйте ещё раз.");
     }
   };
@@ -510,7 +510,7 @@ function applySettings(){
 function updateNotificationStatus(){
   const el=document.getElementById("notificationStatus");
   if(!el)return;
-  if(!("Notification" in window)){el.textContent="Уведомления недоступны. На iPhone откройте MaDenFlow с экрана «Домой».";return}
+  if(!("Notification" in window)){el.textContent="Уведомления недоступны. На iPhone откройте MD·planner с экрана «Домой».";return}
   if(Notification.permission==="denied"){el.textContent="Уведомления запрещены в настройках устройства или браузера.";return}
   el.textContent=appData.settings.notifications?(Notification.permission==="granted"?"Включены. Напоминания проверяются при открытом планере и при возвращении в него.":"Нужно разрешить уведомления."):"Уведомления выключены.";
 }
@@ -670,7 +670,7 @@ document.getElementById("appearanceReset").onclick=()=>{appData.settings.scenicG
   const button=document.getElementById("appUpdateBtn");
   const status=document.getElementById("appUpdateStatus");
   const version=document.getElementById("appVersion");
-  if(version) version.textContent="9.20.0";
+  if(version) version.textContent="9.21.0";
   if(!button||!status) return;
   let busy=false;
   const workerUrl=new URL("sw.js",document.baseURI);
@@ -702,13 +702,13 @@ document.getElementById("appearanceReset").onclick=()=>{appData.settings.scenicG
         });
         worker.postMessage({type:"MADENFLOW_SKIP_WAITING"});
         await activated;
-        status.textContent="Обновлено! Перезапускаем MaDenFlow…";
+        status.textContent="Обновлено! Перезапускаем MD·planner…";
         window.location.reload();
         return;
       }
-      status.textContent="У вас уже последняя версия MaDenFlow.";
+      status.textContent="У вас уже последняя версия MD·planner.";
     }catch(err){
-      console.warn("MaDenFlow update failed:",err);
+      console.warn("MD·planner update failed:",err);
       status.textContent=navigator.onLine?"Не удалось обновиться. Текущая версия сохранена; попробуйте ещё раз при стабильном интернете.":"Нет интернета. Текущая офлайн-версия сохранена.";
     }finally{busy=false;button.disabled=false;}
   });
@@ -733,13 +733,13 @@ document.getElementById("testNotificationBtn").onclick=async()=>{
   try{
     if(!("Notification" in window))throw new Error("На iPhone установите приложение на экран «Домой».");
     if(Notification.permission!=="granted"&&await Notification.requestPermission()!=="granted")throw new Error("Разрешите уведомления в настройках.");
-    await showMaDenNotification("MaDenFlow","Тестовое уведомление — всё работает.", "madenflow-test-"+Date.now());
+    await showMaDenNotification("MD·planner","Тестовое уведомление — всё работает.", "madenflow-test-"+Date.now());
     status.textContent="Тестовое уведомление отправлено на устройство.";
   }catch(err){status.textContent="Не удалось показать уведомление. "+(err.message||"");}
   finally{button.disabled=false;}
 };
 document.getElementById("saveEmailBtn").onclick=()=>{const email=document.getElementById("accountEmail").value.trim();if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert("Введите корректный email");return}appData.settings.email=email;saveStorage();document.getElementById("accountStatus").textContent=email?`Email сохранён: ${email}`:"Email не подключён"};
-document.getElementById("exportDataBtn").onclick=()=>{const blob=new Blob([JSON.stringify(appData,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`MaDenFlow_backup_${localKey(new Date())}.json`;a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("exportDataBtn").onclick=()=>{const blob=new Blob([JSON.stringify(appData,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`MD-planner_backup_${localKey(new Date())}.json`;a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importDataBtn").onclick=()=>document.getElementById("importDataFile").click();
 document.getElementById("importDataFile").onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!data||typeof data!=="object"||!data.tasks||!data.service)throw new Error();localStorage.setItem("MaDenFlow_data",JSON.stringify(data));location.reload()}catch(err){alert("Не удалось восстановить резервную копию.")}};reader.readAsText(file)};
 
@@ -750,7 +750,7 @@ window.renderWeek=renderWeek;window.updateDayStatus=updateDayStatus;window.chang
 
 
 // =====================================
-// MaDenFlow 5.2 — боковая навигация, месяц и пароль раз в 30 дней
+// MD·planner 5.2 — боковая навигация, месяц и пароль раз в 30 дней
 // =====================================
 
 const sidePanel = document.getElementById("sidePanel");

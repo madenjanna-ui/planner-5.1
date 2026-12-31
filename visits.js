@@ -1,4 +1,4 @@
-// MaDenFlow — Повторные посещения
+// MD·planner — Повторные посещения
 const visits = appData.visits || (appData.visits = []);
 let editingVisitId = null;
 

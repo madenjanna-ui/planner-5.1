@@ -1,4 +1,4 @@
-// MaDenFlow Cloud 5.0
+// MD·planner Cloud 5.0
 console.log("☁️ Cloud module loaded");
 let cloudEnabled=false;
 function cloudLoad(){if(!cloudEnabled)return;console.log("Загрузка из облака не настроена: требуется backend/provider.")}
